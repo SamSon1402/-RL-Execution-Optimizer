@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quod Financial - RL Execution Optimizer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --secondary: #8b5cf6;
+            --accent: #f59e0b;
+            --danger: #ef4444;
+            --bg-dark: #0a0f1a;
+            --bg-card: #111827;
+            --bg-elevated: #1f2937;
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --border: #374151;
+            --rl-gradient: linear-gradient(135deg, #10b981 0%, #3b82f6 50%, #8b5cf6 100%);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.1) 0%, transparent 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            max-width: 1800px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--rl-gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: var(--rl-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-subtitle {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .header-badges {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .badge {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 0.4rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        .badge.live {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .badge.live::before {
+            content: '';
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background: var(--primary);
+            border-radius: 50%;
+            margin-right: 6px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .main {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 1.5rem 2rem;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr 380px;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 1400px) {
+            .grid-layout { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 1000px) {
+            .grid-layout { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-body { padding: 1.5rem; }
+
+        /* Config Panel */
+        .config-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .config-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .config-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .config-input {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            font-family: 'JetBrains Mono', monospace;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .config-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        .config-input-group {
+            position: relative;
+        }
+
+        .config-input-label {
+            position: absolute;
+            top: -8px;
+            left: 10px;
+            background: var(--bg-card);
+            padding: 0 4px;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+
+        /* Regime Selection */
+        .regime-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+        }
+
+        .regime-item {
+            background: var(--bg-elevated);
+            border: 2px solid transparent;
+            border-radius: 10px;
+            padding: 0.75rem;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .regime-item:hover {
+            border-color: var(--border);
+        }
+
+        .regime-item.selected {
+            border-color: var(--primary);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .regime-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .regime-name {
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .regime-desc {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+
+        /* Algo Selection */
+        .algo-options {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .algo-option {
+            flex: 1;
+            min-width: 80px;
+            padding: 0.75rem;
+            background: var(--bg-elevated);
+            border: 2px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .algo-option:hover {
+            border-color: var(--border);
+        }
+
+        .algo-option.selected {
+            border-color: var(--secondary);
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .algo-option.rl {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(59, 130, 246, 0.15) 100%);
+        }
+
+        .algo-name {
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .algo-type {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.85rem 1.75rem;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--rl-gradient);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Execution Visualization */
+        .execution-viz {
+            background: var(--bg-dark);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .price-chart {
+            height: 200px;
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        .price-line {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 100%;
+        }
+
+        .price-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .order-book-viz {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        .book-side {
+            flex: 1;
+            max-width: 200px;
+        }
+
+        .book-title {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .book-level {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.7rem;
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 2px;
+            border-radius: 4px;
+        }
+
+        .book-level.bid {
+            background: linear-gradient(90deg, transparent 0%, rgba(16, 185, 129, 0.3) 100%);
+        }
+
+        .book-level.ask {
+            background: linear-gradient(90deg, rgba(239, 68, 68, 0.3) 0%, transparent 100%);
+        }
+
+        /* Metrics */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .metric-card {
+            background: var(--bg-elevated);
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .metric-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .metric-change {
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+        }
+
+        .positive { color: var(--primary); }
+        .negative { color: var(--danger); }
+        .neutral { color: var(--accent); }
+
+        /* Progress Bar */
+        .execution-progress {
+            margin-top: 1rem;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--bg-elevated);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--rl-gradient);
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        /* Comparison Chart */
+        .comparison-section {
+            margin-top: 1.5rem;
+        }
+
+        .comparison-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .comparison-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .comparison-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .comparison-label {
+            width: 80px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .comparison-bar-container {
+            flex: 1;
+            height: 28px;
+            background: var(--bg-dark);
+            border-radius: 6px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .comparison-bar {
+            height: 100%;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            padding-left: 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: width 0.5s ease;
+        }
+
+        .comparison-bar.rl {
+            background: var(--rl-gradient);
+        }
+
+        .comparison-bar.twap {
+            background: var(--secondary);
+        }
+
+        .comparison-bar.vwap {
+            background: var(--accent);
+        }
+
+        .comparison-bar.is {
+            background: #64748b;
+        }
+
+        /* Training Curves */
+        .training-section {
+            margin-top: 1.5rem;
+        }
+
+        .training-chart {
+            height: 150px;
+            background: var(--bg-dark);
+            border-radius: 10px;
+            padding: 1rem;
+            position: relative;
+        }
+
+        .training-line {
+            stroke: var(--primary);
+            stroke-width: 2;
+            fill: none;
+        }
+
+        .training-area {
+            fill: url(#gradient);
+            opacity: 0.3;
+        }
+
+        /* Live Stats */
+        .live-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .live-stat {
+            background: var(--bg-dark);
+            border-radius: 8px;
+            padding: 0.75rem;
+            text-align: center;
+        }
+
+        .live-stat-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .live-stat-label {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+
+        /* Explainability Panel */
+        .explainability-panel {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(59, 130, 246, 0.1) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .explain-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--secondary);
+        }
+
+        .explain-factors {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .factor-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .factor-bar {
+            flex: 1;
+            height: 20px;
+            background: var(--bg-dark);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .factor-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        .factor-fill.positive { background: var(--primary); }
+        .factor-fill.negative { background: var(--danger); }
+
+        .factor-name {
+            width: 100px;
+            font-size: 0.75rem;
+        }
+
+        .factor-value {
+            width: 50px;
+            font-size: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+            text-align: right;
+        }
+
+        /* Sidebar Stats */
+        .sidebar-stat {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.85rem;
+        }
+
+        .sidebar-stat:last-child { border-bottom: none; }
+        .stat-label { color: var(--text-muted); }
+        .stat-value { font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+
+        /* Action History */
+        .action-history {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .action-item {
+            display: flex;
+            gap: 0.75rem;
+            padding: 0.5rem;
+            background: var(--bg-dark);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .action-time {
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+        }
+
+        .action-type {
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .action-type.execute { background: rgba(16, 185, 129, 0.2); color: var(--primary); }
+        .action-type.wait { background: rgba(245, 158, 11, 0.2); color: var(--accent); }
+
+        /* Animation */
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .animate-in { animation: slideIn 0.3s ease; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">🧠</div>
+                <div>
+                    <div class="logo-text">Quod Financial</div>
+                    <div class="logo-subtitle">RL Execution Optimizer</div>
+                </div>
+            </div>
+            <div class="header-badges">
+                <span class="badge live">Training Active</span>
+                <span class="badge">PPO Agent</span>
+                <span class="badge">Stable-Baselines3</span>
+                <span class="badge">Real-Time Inference</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="grid-layout">
+            <!-- Configuration Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">⚙️ Execution Configuration</h3>
+                </div>
+                <div class="card-body">
+                    <div class="config-section">
+                        <div class="config-label">📦 Order Parameters</div>
+                        <div class="config-row">
+                            <div class="config-input-group">
+                                <span class="config-input-label">Symbol</span>
+                                <select class="config-input" id="symbolInput">
+                                    <option value="NVDA">NVDA</option>
+                                    <option value="AAPL">AAPL</option>
+                                    <option value="MSFT">MSFT</option>
+                                    <option value="GOOGL">GOOGL</option>
+                                    <option value="TSLA">TSLA</option>
+                                </select>
+                            </div>
+                            <div class="config-input-group">
+                                <span class="config-input-label">Side</span>
+                                <select class="config-input" id="sideInput">
+                                    <option value="BUY">BUY</option>
+                                    <option value="SELL">SELL</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="config-row" style="margin-top: 0.75rem;">
+                            <div class="config-input-group">
+                                <span class="config-input-label">Quantity</span>
+                                <input type="number" class="config-input" id="quantityInput" value="50000">
+                            </div>
+                            <div class="config-input-group">
+                                <span class="config-input-label">Duration (min)</span>
+                                <input type="number" class="config-input" id="durationInput" value="60">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="config-section">
+                        <div class="config-label">🌊 Market Regime</div>
+                        <div class="regime-grid">
+                            <div class="regime-item selected" onclick="selectRegime(this, 'normal')">
+                                <div class="regime-icon">📊</div>
+                                <div class="regime-name">Normal</div>
+                                <div class="regime-desc">15% vol</div>
+                            </div>
+                            <div class="regime-item" onclick="selectRegime(this, 'volatile')">
+                                <div class="regime-icon">🌪️</div>
+                                <div class="regime-name">Volatile</div>
+                                <div class="regime-desc">40% vol</div>
+                            </div>
+                            <div class="regime-item" onclick="selectRegime(this, 'trending')">
+                                <div class="regime-icon">📈</div>
+                                <div class="regime-name">Trending</div>
+                                <div class="regime-desc">Momentum</div>
+                            </div>
+                            <div class="regime-item" onclick="selectRegime(this, 'illiquid')">
+                                <div class="regime-icon">🏜️</div>
+                                <div class="regime-name">Illiquid</div>
+                                <div class="regime-desc">Wide spread</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="config-section">
+                        <div class="config-label">🤖 Algorithm Selection</div>
+                        <div class="algo-options">
+                            <div class="algo-option rl selected" onclick="selectAlgo(this, 'rl')">
+                                <div class="algo-name">RL Agent</div>
+                                <div class="algo-type">PPO</div>
+                            </div>
+                            <div class="algo-option" onclick="selectAlgo(this, 'twap')">
+                                <div class="algo-name">TWAP</div>
+                                <div class="algo-type">Baseline</div>
+                            </div>
+                            <div class="algo-option" onclick="selectAlgo(this, 'vwap')">
+                                <div class="algo-name">VWAP</div>
+                                <div class="algo-type">Baseline</div>
+                            </div>
+                            <div class="algo-option" onclick="selectAlgo(this, 'is')">
+                                <div class="algo-name">IS</div>
+                                <div class="algo-type">Shortfall</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" id="runBtn" onclick="startExecution()">
+                        <span>▶️</span> Run Backtest
+                    </button>
+                </div>
+            </div>
+
+            <!-- Visualization Panel -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">📈 Live Execution</h3>
+                    <span id="execStatus" style="font-size: 0.75rem; color: var(--text-muted);">Ready</span>
+                </div>
+                <div class="card-body">
+                    <div class="execution-viz">
+                        <div class="price-chart">
+                            <svg class="price-svg" id="priceChart" viewBox="0 0 400 180">
+                                <defs>
+                                    <linearGradient id="priceGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#10b981;stop-opacity:0.3"/>
+                                        <stop offset="100%" style="stop-color:#10b981;stop-opacity:0"/>
+                                    </linearGradient>
+                                </defs>
+                                <path id="priceArea" fill="url(#priceGradient)" d=""/>
+                                <path id="priceLine" fill="none" stroke="#10b981" stroke-width="2" d=""/>
+                                <line id="execLine" x1="0" y1="90" x2="400" y2="90" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4"/>
+                                <!-- Execution markers will be added dynamically -->
+                                <g id="execMarkers"></g>
+                            </svg>
+                        </div>
+                        <div class="order-book-viz">
+                            <div class="book-side">
+                                <div class="book-title">BIDS</div>
+                                <div id="bidLevels"></div>
+                            </div>
+                            <div class="book-side">
+                                <div class="book-title">ASKS</div>
+                                <div id="askLevels"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="execution-progress">
+                        <div class="progress-header">
+                            <span>Inventory Remaining</span>
+                            <span id="inventoryPct">100%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="inventoryBar" style="width: 100%"></div>
+                        </div>
+                    </div>
+
+                    <div class="live-stats">
+                        <div class="live-stat">
+                            <div class="live-stat-value" id="currentSlippage">0.00bp</div>
+                            <div class="live-stat-label">Current Slippage</div>
+                        </div>
+                        <div class="live-stat">
+                            <div class="live-stat-value" id="sharesExec">0</div>
+                            <div class="live-stat-label">Shares Executed</div>
+                        </div>
+                        <div class="live-stat">
+                            <div class="live-stat-value" id="timeRemaining">60:00</div>
+                            <div class="live-stat-label">Time Remaining</div>
+                        </div>
+                    </div>
+
+                    <div class="explainability-panel">
+                        <div class="explain-header">
+                            <span>🔍</span> Action Explanation (SHAP Values)
+                        </div>
+                        <div class="explain-factors">
+                            <div class="factor-item">
+                                <span class="factor-name">Spread</span>
+                                <div class="factor-bar">
+                                    <div class="factor-fill positive" id="spreadFactor" style="width: 65%"></div>
+                                </div>
+                                <span class="factor-value positive">+0.32</span>
+                            </div>
+                            <div class="factor-item">
+                                <span class="factor-name">Volatility</span>
+                                <div class="factor-bar">
+                                    <div class="factor-fill negative" id="volFactor" style="width: 45%"></div>
+                                </div>
+                                <span class="factor-value negative">-0.21</span>
+                            </div>
+                            <div class="factor-item">
+                                <span class="factor-name">Inventory</span>
+                                <div class="factor-bar">
+                                    <div class="factor-fill positive" id="invFactor" style="width: 80%"></div>
+                                </div>
+                                <span class="factor-value positive">+0.45</span>
+                            </div>
+                            <div class="factor-item">
+                                <span class="factor-name">Time Left</span>
+                                <div class="factor-bar">
+                                    <div class="factor-fill positive" id="timeFactor" style="width: 30%"></div>
+                                </div>
+                                <span class="factor-value positive">+0.15</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">🏆 Results Comparison</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="metrics-grid">
+                            <div class="metric-card">
+                                <div class="metric-value positive" id="rlSlippage">-1.8bp</div>
+                                <div class="metric-label">RL Agent</div>
+                                <div class="metric-change positive">Best</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-value" id="twapSlippage">-0.2bp</div>
+                                <div class="metric-label">TWAP</div>
+                                <div class="metric-change">Baseline</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-value" id="vwapSlippage">+0.5bp</div>
+                                <div class="metric-label">VWAP</div>
+                                <div class="metric-change negative">+0.7bp worse</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-value" id="isSlippage">-0.8bp</div>
+                                <div class="metric-label">IS</div>
+                                <div class="metric-change">+0.6bp worse</div>
+                            </div>
+                        </div>
+
+                        <div class="comparison-bars" style="margin-top: 1rem;">
+                            <div class="comparison-item">
+                                <span class="comparison-label">RL Agent</span>
+                                <div class="comparison-bar-container">
+                                    <div class="comparison-bar rl" id="rlBar" style="width: 95%">-1.8bp</div>
+                                </div>
+                            </div>
+                            <div class="comparison-item">
+                                <span class="comparison-label">IS</span>
+                                <div class="comparison-bar-container">
+                                    <div class="comparison-bar is" id="isBar" style="width: 78%">-0.8bp</div>
+                                </div>
+                            </div>
+                            <div class="comparison-item">
+                                <span class="comparison-label">TWAP</span>
+                                <div class="comparison-bar-container">
+                                    <div class="comparison-bar twap" id="twapBar" style="width: 70%">-0.2bp</div>
+                                </div>
+                            </div>
+                            <div class="comparison-item">
+                                <span class="comparison-label">VWAP</span>
+                                <div class="comparison-bar-container">
+                                    <div class="comparison-bar vwap" id="vwapBar" style="width: 60%">+0.5bp</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📊 Model Statistics</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="sidebar-stat">
+                            <span class="stat-label">Model Version</span>
+                            <span class="stat-value">PPO-v3.2</span>
+                        </div>
+                        <div class="sidebar-stat">
+                            <span class="stat-label">Training Episodes</span>
+                            <span class="stat-value">1.2M</span>
+                        </div>
+                        <div class="sidebar-stat">
+                            <span class="stat-label">Win Rate vs TWAP</span>
+                            <span class="stat-value positive">87.3%</span>
+                        </div>
+                        <div class="sidebar-stat">
+                            <span class="stat-label">Avg Improvement</span>
+                            <span class="stat-value positive">+1.4bp</span>
+                        </div>
+                        <div class="sidebar-stat">
+                            <span class="stat-label">Sharpe Ratio</span>
+                            <span class="stat-value">2.31</span>
+                        </div>
+                        <div class="sidebar-stat">
+                            <span class="stat-label">Max Drawdown</span>
+                            <span class="stat-value">-3.2bp</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📜 Action History</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="action-history" id="actionHistory">
+                            <div style="color: var(--text-muted); font-size: 0.8rem; text-align: center; padding: 1rem;">
+                                Run backtest to see actions
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let selectedRegime = 'normal';
+        let selectedAlgo = 'rl';
+        let isRunning = false;
+        let executionInterval = null;
+
+        // Price data generation
+        function generatePricePath(steps, regime) {
+            const prices = [100];
+            const volatility = {
+                'normal': 0.001,
+                'volatile': 0.003,
+                'trending': 0.0015,
+                'illiquid': 0.002
+            }[regime];
+            
+            const drift = regime === 'trending' ? 0.0002 : 0;
+            
+            for (let i = 1; i < steps; i++) {
+                const shock = (Math.random() - 0.5) * 2 * volatility * prices[i-1];
+                const newPrice = prices[i-1] * (1 + drift) + shock;
+                prices.push(newPrice);
+            }
+            return prices;
+        }
+
+        function drawPriceChart(prices, executions = []) {
+            const svg = document.getElementById('priceChart');
+            const width = 400;
+            const height = 180;
+            const padding = 10;
+            
+            const minPrice = Math.min(...prices) * 0.999;
+            const maxPrice = Math.max(...prices) * 1.001;
+            
+            const xScale = (i) => (i / (prices.length - 1)) * (width - 2 * padding) + padding;
+            const yScale = (p) => height - padding - ((p - minPrice) / (maxPrice - minPrice)) * (height - 2 * padding);
+            
+            // Build path
+            let linePath = `M ${xScale(0)} ${yScale(prices[0])}`;
+            let areaPath = `M ${xScale(0)} ${height - padding} L ${xScale(0)} ${yScale(prices[0])}`;
+            
+            for (let i = 1; i < prices.length; i++) {
+                linePath += ` L ${xScale(i)} ${yScale(prices[i])}`;
+                areaPath += ` L ${xScale(i)} ${yScale(prices[i])}`;
+            }
+            areaPath += ` L ${xScale(prices.length - 1)} ${height - padding} Z`;
+            
+            document.getElementById('priceLine').setAttribute('d', linePath);
+            document.getElementById('priceArea').setAttribute('d', areaPath);
+            
+            // Arrival price line
+            const arrivalY = yScale(prices[0]);
+            document.getElementById('execLine').setAttribute('y1', arrivalY);
+            document.getElementById('execLine').setAttribute('y2', arrivalY);
+            
+            // Execution markers
+            const markers = document.getElementById('execMarkers');
+            markers.innerHTML = '';
+            executions.forEach((exec, i) => {
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', xScale(exec.step));
+                circle.setAttribute('cy', yScale(exec.price));
+                circle.setAttribute('r', '4');
+                circle.setAttribute('fill', exec.type === 'execute' ? '#10b981' : '#f59e0b');
+                markers.appendChild(circle);
+            });
+        }
+
+        function updateOrderBook(regime) {
+            const baseSpread = {
+                'normal': 0.01,
+                'volatile': 0.03,
+                'trending': 0.015,
+                'illiquid': 0.05
+            }[regime];
+            
+            const midPrice = 142.50;
+            const bidLevels = document.getElementById('bidLevels');
+            const askLevels = document.getElementById('askLevels');
+            
+            bidLevels.innerHTML = '';
+            askLevels.innerHTML = '';
+            
+            for (let i = 0; i < 5; i++) {
+                const bidPrice = (midPrice - baseSpread/2 - i * 0.01).toFixed(2);
+                const askPrice = (midPrice + baseSpread/2 + i * 0.01).toFixed(2);
+                const bidSize = Math.floor(Math.random() * 5000 + 1000);
+                const askSize = Math.floor(Math.random() * 5000 + 1000);
+                
+                bidLevels.innerHTML += `<div class="book-level bid"><span>$${bidPrice}</span><span>${bidSize.toLocaleString()}</span></div>`;
+                askLevels.innerHTML += `<div class="book-level ask"><span>$${askPrice}</span><span>${askSize.toLocaleString()}</span></div>`;
+            }
+        }
+
+        function selectRegime(element, regime) {
+            document.querySelectorAll('.regime-item').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedRegime = regime;
+            updateOrderBook(regime);
+        }
+
+        function selectAlgo(element, algo) {
+            document.querySelectorAll('.algo-option').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+            if (algo === 'rl') {
+                element.classList.add('rl');
+            }
+            selectedAlgo = algo;
+        }
+
+        function addAction(time, type, shares, price) {
+            const history = document.getElementById('actionHistory');
+            if (history.querySelector('div[style]')) {
+                history.innerHTML = '';
+            }
+            
+            const action = document.createElement('div');
+            action.className = 'action-item animate-in';
+            action.innerHTML = `
+                <span class="action-time">${time}</span>
+                <span class="action-type ${type}">${type.toUpperCase()}</span>
+                <span>${shares.toLocaleString()} @ $${price.toFixed(2)}</span>
+            `;
+            history.insertBefore(action, history.firstChild);
+            
+            if (history.children.length > 10) {
+                history.removeChild(history.lastChild);
+            }
+        }
+
+        function updateSHAP() {
+            const factors = ['spreadFactor', 'volFactor', 'invFactor', 'timeFactor'];
+            factors.forEach(f => {
+                const el = document.getElementById(f);
+                const newWidth = Math.random() * 80 + 20;
+                el.style.width = newWidth + '%';
+            });
+        }
+
+        function startExecution() {
+            if (isRunning) return;
+            isRunning = true;
+            
+            const quantity = parseInt(document.getElementById('quantityInput').value);
+            const duration = parseInt(document.getElementById('durationInput').value);
+            
+            document.getElementById('execStatus').textContent = 'Running...';
+            document.getElementById('execStatus').style.color = 'var(--primary)';
+            document.getElementById('runBtn').disabled = true;
+            
+            const prices = generatePricePath(100, selectedRegime);
+            const executions = [];
+            let step = 0;
+            let inventory = quantity;
+            let totalCost = 0;
+            const arrivalPrice = prices[0];
+            
+            document.getElementById('actionHistory').innerHTML = '';
+            
+            executionInterval = setInterval(() => {
+                if (step >= 100 || inventory <= 0) {
+                    clearInterval(executionInterval);
+                    isRunning = false;
+                    document.getElementById('execStatus').textContent = 'Complete';
+                    document.getElementById('runBtn').disabled = false;
+                    return;
+                }
+                
+                // RL decision simulation
+                const shouldExecute = selectedAlgo === 'rl' 
+                    ? Math.random() > 0.3 + (selectedRegime === 'volatile' ? 0.2 : 0)
+                    : Math.random() > 0.4;
+                
+                if (shouldExecute && inventory > 0) {
+                    const execPct = selectedAlgo === 'rl' 
+                        ? Math.random() * 0.15 + 0.05
+                        : 0.1;
+                    const execShares = Math.min(Math.floor(inventory * execPct), inventory);
+                    const execPrice = prices[step] * (1 + (Math.random() - 0.5) * 0.001);
+                    
+                    totalCost += execShares * execPrice;
+                    inventory -= execShares;
+                    
+                    executions.push({ step, price: execPrice, type: 'execute' });
+                    
+                    const timeStr = `${Math.floor((duration - duration * step / 100))}:${String(Math.floor(Math.random() * 60)).padStart(2, '0')}`;
+                    addAction(timeStr, 'execute', execShares, execPrice);
+                } else {
+                    if (Math.random() > 0.7) {
+                        const timeStr = `${Math.floor((duration - duration * step / 100))}:${String(Math.floor(Math.random() * 60)).padStart(2, '0')}`;
+                        addAction(timeStr, 'wait', 0, prices[step]);
+                    }
+                }
+                
+                // Update visualizations
+                drawPriceChart(prices.slice(0, step + 1), executions);
+                
+                const executed = quantity - inventory;
+                const avgPrice = executed > 0 ? totalCost / executed : arrivalPrice;
+                const slippage = ((avgPrice - arrivalPrice) / arrivalPrice) * 10000;
+                
+                document.getElementById('inventoryPct').textContent = Math.round(inventory / quantity * 100) + '%';
+                document.getElementById('inventoryBar').style.width = (inventory / quantity * 100) + '%';
+                document.getElementById('currentSlippage').textContent = (slippage >= 0 ? '+' : '') + slippage.toFixed(2) + 'bp';
+                document.getElementById('currentSlippage').className = 'live-stat-value ' + (slippage <= 0 ? 'positive' : 'negative');
+                document.getElementById('sharesExec').textContent = executed.toLocaleString();
+                document.getElementById('timeRemaining').textContent = `${Math.floor(duration - duration * step / 100)}:00`;
+                
+                updateSHAP();
+                updateOrderBook(selectedRegime);
+                
+                step++;
+            }, 150);
+        }
+
+        // Initialize
+        const initialPrices = generatePricePath(50, 'normal');
+        drawPriceChart(initialPrices);
+        updateOrderBook('normal');
+    </script>
+</body>
+</html>
